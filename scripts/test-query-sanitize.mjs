@@ -43,6 +43,15 @@ try {
   if (!ok) failed++;
 }
 
+const productKeyword = sanitizeQuery("product_cn", { keyword: "阿托伐他汀", search_mode: 3 });
+check("product_cn keyword→item alias", productKeyword.query_aliases, { keyword: "item" });
+check("product_cn keyword becomes item", productKeyword.query, { item: "阿托伐他汀", search_mode: 3 });
+check("product_cn keyword is not ignored", productKeyword.query_ignored, []);
+
+const regQ = sanitizeQuery("reg_cn", { q: "阿托伐他汀" });
+check("reg_cn q→item alias", regQ.query_aliases, { q: "item" });
+check("reg_cn q becomes item", regQ.query, { item: "阿托伐他汀" });
+
 const globalItem = sanitizeQuery("sales_global", { item: "atorvastatin", year: 2019 });
 check("sales_global item→drug_name", globalItem.query_aliases, { item: "drug_name", year: "years" });
 check("sales_global rewritten query", globalItem.query, { drug_name: "atorvastatin", years: 2019 });

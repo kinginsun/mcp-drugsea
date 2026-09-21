@@ -34,8 +34,18 @@ export const CONTROL_KEYS = new Set([
  * Keep in sync with PHP `yaohai_mcp_aliases()` in drugsea_api mcp.php.
  */
 export const QUERY_ALIASES: Record<string, Record<string, string>> = {
-  product_cn: { enterprise: "manufacture", company: "manufacture" },
-  reg_cn: { manufacture: "enterprise", company: "enterprise" },
+  product_cn: {
+    enterprise: "manufacture",
+    company: "manufacture",
+    keyword: "item",
+    q: "item",
+  },
+  reg_cn: {
+    manufacture: "enterprise",
+    company: "enterprise",
+    keyword: "item",
+    q: "item",
+  },
   ct_cn: { sponsor: "study_sponsor" },
   ct_global: { sponsor: "study_sponsor", intervention: "interventions" },
   product_eu: { substance: "active_substance", company: "manufacture" },

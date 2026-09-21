@@ -47,3 +47,6 @@ exports/
 
 # Local symlink to DrugSea frontend/backend source (absolute path, machine-specific)
 /drugsea_frontend_and_backend
+
+# WIP skill — keep local, publish after P1+ (see skills/ct-cn-site-selection/reference/roadmap.md)
+skills/ct-cn-site-selection/

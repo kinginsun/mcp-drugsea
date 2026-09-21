@@ -17,15 +17,9 @@ DrugSea exposes pharmaceutical databases (MCP catalog is 61; `china_new_drugs` a
 database to hit, which field keys to use, and what value shape each field accepts.
 There are no scripts to run.
 
-When this workspace is `mcp-drugsea`, the Yaohai SPA and PHP API live in the gitignored
-symlink `drugsea_frontend_and_backend/` (`frontend/` + `backend/`). Prefix every
-`frontend/…` / `backend/` path in this skill with that directory and read the files
-there; they are not in this MCP repo.
-
 ## Golden rule: you are the router
 
-**Do not use `yaohai-smart-search`.** That tool's auto-router is deprecated for this
-workflow. Instead, you (the LLM) do the routing yourself:
+You (the LLM) do the routing yourself:
 
 1. Read the user's question and decide **which database(s)** answer it.
 2. Look up that database's **field keys** in the matching `reference/db-*.md` file.
@@ -35,7 +29,7 @@ workflow. Instead, you (the LLM) do the routing yourself:
    `yaohai-global-search`, or `yaohai-search`).
 
 If you are unsure which database to use, call `yaohai-catalog` (optionally with
-`category` or `q`) rather than falling back to smart search.
+`category` or `q`).
 
 ## Tool map
 
@@ -54,7 +48,6 @@ If you are unsure which database to use, call `yaohai-catalog` (optionally with
 | `yaohai-search` | Any of the other 60 databases | **`dbname`**, `query`, `limit` (≤50), `offset`, `action=output` |
 | `yaohai-facets` | Facet distributions for **56** databases (`/in` + dedicated-route 条件筛选) | `dbname`, `fields?`, `query?` |
 | `yaohai-detail` | One record from any database | `dbname`, `id` |
-| ~~`yaohai-smart-search`~~ | **Do not use** — route yourself | — |
 
 ### Check the server version before using `yaohai-facets`
 
@@ -62,25 +55,19 @@ If you are unsure which database to use, call `yaohai-catalog` (optionally with
 have it, and a running MCP server keeps its old tool list until it is reloaded.
 
 **The only signal that matters is whether `yaohai-facets` is listed.** Check for it
-directly. Do not infer the version from anything else — the tool list changed twice, and
-getting it wrong sends you to a call that cannot succeed:
+directly. Do not infer the version from anything else — getting it wrong sends you to a
+call that cannot succeed:
 
-| Version | `yaohai-facets` | `yaohai-smart-search` | Facets for `/in` + dedicated-route DBs |
-|---|---|---|---|
-| ≤ 0.2.1 | absent | **present** | unavailable |
-| 0.3.0 | absent | absent | unavailable |
-| 0.4.0–0.9.x | **present** | absent | `/in` dbs only (44) |
-| ≥ 0.10.0 | **present** | absent | 56 dbs / 196 terms (dedicated-route + static lists; `china_new_drugs` / `generic_cn` hidden) |
-
-Note `yaohai-smart-search` was removed back in **v0.3.0**, so its presence means the session
-is *older* than 0.3.0 — it is a tell for "quite stale", not a marker of 0.3.0 itself. Either
-way, absence of `yaohai-facets` is what blocks you.
+| Version | `yaohai-facets` | Facets for `/in` + dedicated-route DBs |
+|---|---|---|
+| ≤ 0.3.x | absent | unavailable |
+| 0.4.0–0.9.x | **present** | `/in` dbs only (44) |
+| ≥ 0.10.0 | **present** | 56 dbs / 196 terms (dedicated-route + static lists; `china_new_drugs` / `generic_cn` hidden) |
 
 When `yaohai-facets` is missing: tell the user the MCP server needs a reload to pick up
-v0.4.0, and fall back to `product-cn-facets` / `reg-cn-facets`, which exist in all three
-versions and cover `product_cn` / `reg_cn`. Do not guess filter values to work around it,
-and do not report a facet breakdown you could not actually fetch — say which dimension was
-unavailable (see
+v0.4.0, and fall back to `product-cn-facets` / `reg-cn-facets`, which cover `product_cn` /
+`reg_cn`. Do not guess filter values to work around it, and do not report a facet
+breakdown you could not actually fetch — say which dimension was unavailable (see
 [result-presentation.md](reference/result-presentation.md#supported-false-is-not-an-error)).
 
 ## Facets: SPA 条件筛选 vs MCP bucket-fetch
