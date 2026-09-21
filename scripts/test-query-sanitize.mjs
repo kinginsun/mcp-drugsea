@@ -53,6 +53,17 @@ const regQ = sanitizeQuery("reg_cn", { q: "阿托伐他汀" });
 check("reg_cn q→item alias", regQ.query_aliases, { q: "item" });
 check("reg_cn q becomes item", regQ.query, { item: "阿托伐他汀" });
 
+const regItem = sanitizeQuery("reg_cn", { item: "奥希替尼" });
+check("reg_cn item passthrough", regItem.query, { item: "奥希替尼" });
+check("reg_cn item has no alias", regItem.query_aliases, {});
+
+const regSlhOk = sanitizeQuery("reg_cn", { slh_types: "申请临床" });
+check("reg_cn slh_types enum passthrough", regSlhOk.query, { slh_types: "申请临床" });
+
+const regSlhDrug = sanitizeQuery("reg_cn", { slh_types: "奥希替尼" });
+check("reg_cn slh_types drug→item", regSlhDrug.query, { item: "奥希替尼" });
+check("reg_cn slh_types→item alias", regSlhDrug.query_aliases, { slh_types: "item" });
+
 const globalItem = sanitizeQuery("sales_global", { item: "atorvastatin", year: 2019 });
 check("sales_global item→drug_name", globalItem.query_aliases, { item: "drug_name", year: "years" });
 check("sales_global rewritten query", globalItem.query, { drug_name: "atorvastatin", years: 2019 });

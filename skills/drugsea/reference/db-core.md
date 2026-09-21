@@ -290,7 +290,7 @@ Unlike `yaohai-facets` this tool is **not terms-only** — date and range fields
 
 | Key | Verified | Meaning |
 |---|---|---|
-| `item` | ✓ | 中英药名/企业/适应症/受理号 |
+| `item` | ✓ | 中英药名/企业/适应症/受理号. **Not** `slh_types`. |
 | `drug_name` | ✓ | 中文药名 |
 | `enterprise` | | 企业名称 |
 | `slh` | | 受理号 |

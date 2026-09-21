@@ -415,7 +415,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               ...QUERY_PROP,
               description:
                 QUERY_PROP.description +
-                " Common: item, drug_name, enterprise, slh, indication, rows_excluded, search_mode. Condition examples: ATC_code, rd_status, transact_status, register_type, drug_type, undertake_date.",
+                " Common: item (keyword box — 中英药名/企业/适应症/受理号; do not put a drug name in slh_types), drug_name, enterprise, slh, indication, rows_excluded, search_mode. Condition examples: ATC_code, rd_status, transact_status, register_type, drug_type, undertake_date. slh_types is 申报类型 only (申请临床 / 补充申请 / 再注册 / …).",
             },
             search_mode: {
               type: "number",

@@ -209,6 +209,9 @@ Facets use the same `query` object as the search, with two differences:
    aggregation returns 100 buckets, the field is marked `truncated: true` — raise
    `query.maxSize` if you need the long tail. `yaohai-facets` is still **terms-only**.
 
+Omitting `query` in fetch mode is valid: you get the **unfiltered / full-database**
+distribution. To facet inside a previous search, send that search's `query` again.
+
 ### `yaohai-facets` throws; MCP search no longer silent-drops
 
 | | Unknown field key |

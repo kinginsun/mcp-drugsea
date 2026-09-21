@@ -105,6 +105,10 @@ MCP **bucket-fetch** (value/count distributions) is a narrower wrapper on top of
 Rules that cost you a failed call if ignored:
 
 - **`fields` requires `dbname`.** `{"fields": ["province"]}` errors. An empty array also errors.
+- **Fetch without `query` is the full-database distribution.** `{"dbname": "yibao",
+  "fields": ["drug_type"]}` is valid and expected, but it is **not** scoped to a
+  previous search. To facet inside a result set, pass the same `query` you used
+  in `yaohai-search`.
 - **One HTTP request fires per field.** Ask for the 2–4 you need, never all of them.
 - **Unknown field names throw**, unlike search. `{"dbname": "yibao", "fields": ["item"]}`
   returns `Unknown facet field(s) for yibao: item. Valid fields: province, drug_type,
@@ -270,7 +274,9 @@ again, generates xlsx through the list API (`action=output`), uploads it to OSS,
 returns `download_url` (plus `oss_url`). It never streams a binary file. If
 `total` is 0 or `≥ 1000`, narrow the query instead of exporting. Give the user the
 OSS link; do not paste the spreadsheet. `yaohai-global-search` does **not** support
-Excel.
+Excel. Export responses set `quota_pool: "export"` — `quota_remain` /
+`quota_remain_route` after `action=output` are **导出专用配额** (daily / per-route
+export caps), not the search-credits remainder from a normal query.
 
 ## Standard workflow
 
@@ -334,6 +340,10 @@ Excel.
   `herb_formulas`, `herbs`, `global_search`.
 - **`yaohai-search` with `dbname=product_cn` or `dbname=reg_cn` is a mistake** when the
   dedicated tools apply — they add view types, facets and field discovery.
+- **`reg-cn-search` `item` is the keyword box** (中英药名/企业/适应症/受理号). `slh_types`
+  is 申报类型 only (`申请临床` / `补充申请` / `再注册` / …). Putting a drug name in
+  `slh_types` used to look like a full-db dump; MCP now rewrites it to `item`
+  (`query_aliases.slh_types→item`). Prefer `item` or `drug_name` for 药名.
 - **Unknown field keys: fixed on MCP.** Aliases are rewritten (`query_aliases`), leftover
   unknown keys are listed in `query_ignored`, and a query whose **every** user filter
   key is unknown **errors** instead of returning the whole database. The web list APIs

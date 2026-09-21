@@ -92,6 +92,22 @@ export const REG_CN_VIEW_TYPES = [
   "list_by_enterprise",
 ] as const;
 
+/** SPA 条件筛选「申报类型」values. A drug name in slh_types is always a mistake. */
+export const REG_CN_SLH_TYPES = [
+  "补充申请",
+  "申请生产",
+  "再注册",
+  "申请临床",
+  "一次性进口",
+  "复审",
+  "技术转移",
+  "申请进口",
+  "分包装",
+  "产品注册",
+  "延续注册",
+  "许可事项变更",
+] as const;
+
 export const PRODUCT_CN_SEARCH_PATH = "/product/cn/eslist";
 export const PRODUCT_CN_DETAIL_PATH = "/product/cn/detail";
 export const PRODUCT_CN_FACET_PREFIX = "/product/cn/eslist";

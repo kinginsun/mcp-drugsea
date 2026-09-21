@@ -5,6 +5,7 @@ import {
   PRODUCT_CN_FACET_FIELDS,
   REG_CN_COMMON_FIELDS,
   REG_CN_FACET_FIELDS,
+  REG_CN_SLH_TYPES,
 } from "./fields.js";
 import type { QueryObject, QueryValue } from "./types.js";
 
@@ -291,8 +292,40 @@ export function sanitizeQuery(dbname: string, query: QueryObject): SanitizedQuer
       "global_search returns per-database hit counts for this term, not molecule rows. Next call the dedicated search tool for the highest-count DB."
     );
   }
+  if (dbname === "reg_cn") {
+    rescueRegCnSlhTypes(rewritten, query_aliases, warnings);
+  }
 
   return { query: rewritten, query_aliases, query_ignored, warnings };
+}
+
+const REG_CN_SLH_TYPE_SET = new Set<string>(REG_CN_SLH_TYPES);
+
+/**
+ * slh_types is 申报类型 (申请临床 / 补充申请 / …), not a keyword box.
+ * A drug name there matches nothing or the wrong slice; fold it back to item.
+ */
+function rescueRegCnSlhTypes(
+  rewritten: QueryObject,
+  query_aliases: Record<string, string>,
+  warnings: string[]
+): void {
+  const slh = rewritten.slh_types;
+  if (typeof slh !== "string" || slh === "") {
+    return;
+  }
+  if (REG_CN_SLH_TYPE_SET.has(slh)) {
+    return;
+  }
+  warnings.push(
+    `query.slh_types="${slh}" is not a 申报类型 value (${REG_CN_SLH_TYPES.join(" / ")}). ` +
+      "Treated as item (中英药名/企业/适应症/受理号) instead."
+  );
+  query_aliases.slh_types = "item";
+  if (rewritten.item === undefined || rewritten.item === "") {
+    rewritten.item = slh;
+  }
+  delete rewritten.slh_types;
 }
 
 export type LimitMeta = {
