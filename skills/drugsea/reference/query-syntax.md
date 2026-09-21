@@ -225,7 +225,9 @@ Related errors, all of them loud:
 - `fields` without `dbname` → error telling you to omit `fields` for discovery mode.
 - `fields: []` → rejected by schema.
 - `product_cn` / `reg_cn` → **not** an error; returns `supported: false` plus a `hint`
-  naming the dedicated tool, and a `did_you_mean` list for near-miss dbnames.
+  naming the dedicated tool. Near-miss dbnames (typos, hyphen vs underscore) include a
+  `did_you_mean` list. The same `did_you_mean` list is returned by search / detail /
+  output when `dbname` is unknown (`Unknown database: <name>`).
 
 ### Discovery mode
 
@@ -407,7 +409,7 @@ pickers are still not fetchable. `product_cn` / `reg_cn` keep dedicated tools.
 | `product-cn-search` | 20 | 100 | clamped, not errored |
 | `reg-cn-search` | 20 | 100 | clamped, not errored |
 | `yaohai-search` | 10 | 50 | clamped, not errored |
-| `yaohai-global-search` | — | n/a | hit counts only; no paging |
+| `yaohai-global-search` | 15 (`top`) | 100 | hit counts, not rows; `top=0` returns all; no paging |
 
 `offset` is clamped to `>= 0` and truncated to an integer. Passing `limit: 5000` silently
 becomes the max — it does not fail. Responses echo `limit_requested` / `limit` /

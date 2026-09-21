@@ -58,6 +58,8 @@ export const YaohaiFacetsSchema = z.object({
 export const YaohaiGlobalSearchSchema = z.object({
   q: z.string().optional(),
   query: QueryObjectSchema.optional(),
+  /** Max hits[] rows (count-desc). Default 15, max 100, 0 = all. */
+  top: z.coerce.number().int().optional(),
 });
 
 export const ProductViewTypeSchema = z.enum([

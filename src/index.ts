@@ -62,6 +62,7 @@ import {
 } from "./query.js";
 import { DBS_FACET_CATALOG } from "./dbs-facets.js";
 import { isMcpHiddenDb, mcpHiddenDbMessage, stripHiddenCatalogDatabases } from "./hidden-dbs.js";
+import { suggestDbnames } from "./suggest-db.js";
 import {
   checkForUpdate,
   formatUpdateMessage,
@@ -72,12 +73,58 @@ const YAOHAI_LIMIT_MAX = 50;
 const YAOHAI_LIMIT_DEFAULT = 10;
 const CN_LIMIT_MAX = 100;
 const CN_LIMIT_DEFAULT = 20;
+const GLOBAL_TOP_DEFAULT = 15;
+const GLOBAL_TOP_MAX = 100;
+
+const QUERY_VALUE = {
+  anyOf: [
+    { type: "string" },
+    { type: "number" },
+    { type: "boolean" },
+    { type: "array", items: { type: ["string", "number"] } },
+  ],
+} as const;
 
 const QUERY_PROP = {
   type: "object",
+  properties: {
+    item: {
+      ...QUERY_VALUE,
+      description:
+        "Common keyword box (药名/企业/适应症). Most yaohai-search DBs and product-cn / reg-cn use item. Not valid for yaohai-global-search — use top-level q or query.term.",
+    },
+    drug_name: {
+      ...QUERY_VALUE,
+      description: "Chinese generic name when the DB has a dedicated 药名 box.",
+    },
+    q: {
+      type: "string",
+      description:
+        "Alias rewritten to item on product_cn/reg_cn search, and to term on yaohai-global-search. Prefer the canonical key.",
+    },
+  },
   additionalProperties: true,
   description:
-    "Search/filter fields. Values may be string, number, or string[] (repeat the key for ConditionSearch multiple). Date: \"YYYY-MM-DD to YYYY-MM-DD\". Range: \"min to max\".",
+    "Search/filter fields. Values may be string, number, or string[] (repeat the key for ConditionSearch multiple). Date: \"YYYY-MM-DD to YYYY-MM-DD\". Range: \"min to max\". Additional keys are database-specific (see yaohai-catalog search_fields, *-fields tools, or SKILL.md).",
+} as const;
+
+const GLOBAL_SEARCH_QUERY_PROP = {
+  type: "object",
+  properties: {
+    term: {
+      type: "string",
+      description: "Search term. Aliases item / q / drug_name / keyword are rewritten to term.",
+    },
+  },
+  additionalProperties: true,
+  description: "Only term is accepted (item / q / drug_name / keyword are rewritten to term).",
+} as const;
+
+const EMPTY_OBJECT_SCHEMA = {
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+  description: "This tool takes no arguments. Call it with {}.",
 } as const;
 
 const PRESENTATION_HINT =
@@ -232,7 +279,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "array",
               items: { type: "string" },
               description:
-                "Facet field keys (see discovery mode). Omit to get the catalog instead of buckets. Example for yibao: [\"province\", \"drug_type\"].",
+                "Facet field keys (see discovery mode). This tool uses `fields`, not `facets` (that name is only on product-cn-facets / reg-cn-facets). Omit to get the catalog instead of buckets. Example for yibao: [\"province\", \"drug_type\"].",
             },
           },
         },
@@ -240,17 +287,21 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       {
         name: "yaohai-global-search",
         description:
-          "Cross-database hit counts for one search term (homepage /search). Only q or query.term. " +
+          "Cross-database hit counts for one search term (homepage /search). Use top-level q (or query.term — not query.q). " +
           "Returns how many matches that term has in each Yaohai database so you can pick which DB to query next " +
-          "(product-cn-search / reg-cn-search / yaohai-search). Not a molecule list; Excel export is not supported.",
+          "(product-cn-search / reg-cn-search / yaohai-search). Not a molecule list; Excel export is not supported. " +
+          `Default top=${GLOBAL_TOP_DEFAULT} hits (count-desc); pass top=0 for the full list.`,
         inputSchema: {
           type: "object",
           properties: {
-            q: { type: "string", description: "Search term (maps to query.term)" },
-            query: {
-              type: "object",
-              additionalProperties: true,
-              description: "Only term is accepted (item / q / drug_name are rewritten to term).",
+            q: {
+              type: "string",
+              description: "Search term. Same as query.term. Prefer this top-level field over query.q.",
+            },
+            query: GLOBAL_SEARCH_QUERY_PROP,
+            top: {
+              type: "number",
+              description: `Max hits[] rows, sorted by count descending. Default ${GLOBAL_TOP_DEFAULT}, max ${GLOBAL_TOP_MAX}, 0 = all. Use a small top to route ("which DB?") without the full payload.`,
             },
           },
         },
@@ -259,7 +310,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         name: "product-cn-fields",
         description:
           "List CommonSearch and ConditionSearch field keys for 国内上市药品 (product_cn). Call before product-cn-search / product-cn-facets if unsure which filters exist.",
-        inputSchema: { type: "object", properties: {} },
+        inputSchema: EMPTY_OBJECT_SCHEMA,
       },
       {
         name: "product-cn-search",
@@ -320,7 +371,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "array",
               items: { type: "string" },
               description:
-                "Facet field keys to fetch. Recommended: ATC_code, drug_type, national_yibao, std_dosage_form, source.",
+                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, drug_type, national_yibao, std_dosage_form, source.",
             },
           },
           required: ["facets"],
@@ -342,7 +393,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         name: "reg-cn-fields",
         description:
           "List CommonSearch and ConditionSearch field keys for 药品注册审评 (reg_cn / CDE). Call before reg-cn-search / reg-cn-facets if unsure which filters exist.",
-        inputSchema: { type: "object", properties: {} },
+        inputSchema: EMPTY_OBJECT_SCHEMA,
       },
       {
         name: "reg-cn-search",
@@ -407,7 +458,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "array",
               items: { type: "string" },
               description:
-                "Facet field keys to fetch. Recommended: ATC_code, rd_status, drug_type, transact_status, register_type.",
+                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, rd_status, drug_type, transact_status, register_type.",
             },
           },
           required: ["facets"],
@@ -425,7 +476,11 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["id"],
         },
       },
-    ],
+    ].map((tool) => ({
+      ...tool,
+      // Some hosts (OpenAI-style list_mcp_tools) read `parameters` instead of MCP `inputSchema`.
+      parameters: tool.inputSchema,
+    })),
   };
 });
 
@@ -435,6 +490,35 @@ function encodeId(id: string): string {
 
 function asQuery(query: QueryObject | undefined): QueryObject {
   return { ...(query ?? {}) };
+}
+
+function clampGlobalTop(raw: number | undefined): number {
+  if (raw === undefined || !Number.isFinite(raw)) {
+    return GLOBAL_TOP_DEFAULT;
+  }
+  const n = Math.trunc(raw);
+  if (n <= 0) return 0;
+  return Math.min(GLOBAL_TOP_MAX, n);
+}
+
+function trimGlobalSearchHits(content: unknown, top: number): unknown {
+  if (!content || typeof content !== "object" || Array.isArray(content)) {
+    return content;
+  }
+  const obj = { ...(content as Record<string, unknown>) };
+  delete obj.categories;
+  const hits = Array.isArray(obj.hits) ? [...obj.hits] : [];
+  const hitSources =
+    typeof obj.hit_sources === "number" && Number.isFinite(obj.hit_sources)
+      ? obj.hit_sources
+      : hits.length;
+  const keep = top > 0 ? hits.slice(0, top) : hits;
+  obj.hits = keep;
+  obj.hit_sources = hitSources;
+  obj.hits_returned = keep.length;
+  obj.hits_truncated = top > 0 && hitSources > keep.length;
+  obj.top = top;
+  return obj;
 }
 
 /**
@@ -454,7 +538,16 @@ function facetDbUnknown(dbname: string): Record<string, unknown> {
       hint: "china_new_drugs and generic_cn are hidden from MCP. Use yzpj_products / product_cn / reg_cn instead.",
     };
   }
-  const near = DBS_FACET_DBS.filter((db) => db.includes(dbname) || dbname.includes(db)).slice(0, 5);
+  if (dbname === "product_cn" || dbname === "reg_cn") {
+    const dedicated = dbname === "product_cn" ? "product-cn-facets" : "reg-cn-facets";
+    return {
+      dbname,
+      supported: false,
+      error: `No facet fields known for dbname "${dbname}".`,
+      hint: `Use ${dedicated} instead of yaohai-facets for this database.`,
+    };
+  }
+  const near = suggestDbnames(dbname, DBS_FACET_DBS);
   return {
     dbname,
     supported: false,
@@ -633,11 +726,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (validated.q && (hoisted.term === undefined || hoisted.term === "")) {
           hoisted.term = validated.q;
         }
+        const top = clampGlobalTop(validated.top);
         const sanitized = sanitizeQuery("global_search", hoisted);
         const content = await yaohaiPost("/g/mcp/yaohai/global-search", {
           query: sanitized.query,
+          top,
+          limit: top,
         });
-        return ok(attachSearchMeta(content, sanitized));
+        return ok(attachSearchMeta(trimGlobalSearchHits(content, top), sanitized));
       }
       case "product-cn-fields": {
         EmptyObjectSchema.parse(args ?? {});

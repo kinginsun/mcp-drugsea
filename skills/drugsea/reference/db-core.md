@@ -395,7 +395,7 @@ The other 1 is **filter-only** — valid in a `query`, but not in the facet cata
 | Facets | none |
 | Detail | none — not a record list |
 
-> Homepage `/search`. **One argument: `term`.** Returns how many times that term hits **each database**, so you can decide which library to query next. It is **not** a molecule / product row list. Excel export is not supported.
+> Homepage `/search`. **One argument: `term` (or top-level `q`).** Returns how many times that term hits **each database**, so you can decide which library to query next. It is **not** a molecule / product row list. Excel export is not supported. Default `top` is 15 (count-desc); pass `top=0` for every source.
 
 `/global_drugs/list` is a separate WIP 全球药品 SQL API and is **not** this tool.
 
@@ -406,10 +406,11 @@ MCP aliases `item` / `q` / `drug_name` / `keyword` → `term`. Unknown keys erro
 | Key | Verified | Behaviour |
 |---|---|---|
 | `term` | ✓ | 搜索词 — the only accepted filter |
+| `top` | ✓ | Max `hits[]` rows (tool-level, default 15, max 100, 0 = all) |
 
 ### Response shape
 
-`total` is the sum of per-database hit counts. `hits[]` is a flat list of `{ category, category_title, source, title, count, frontend_url }`, sorted by `count` descending. `categories` keeps the original grouping (上市情报 / 注册情报 / …). After this call, use `product-cn-search` / `reg-cn-search` / `yaohai-search` on the highest-count DBs.
+`total` is the sum of per-database hit counts. `hits[]` is a flat list of `{ category, category_title, source, title, count, frontend_url }`, sorted by `count` descending. The original `categories` grouping is omitted to keep the payload small — read `hits[].category` / `category_title`. `hit_sources` is the pre-truncation source count; `hits_truncated` is true when `top` dropped rows. After this call, use `product-cn-search` / `reg-cn-search` / `yaohai-search` on the highest-count DBs.
 
 ### Examples
 

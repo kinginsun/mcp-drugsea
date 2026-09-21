@@ -365,6 +365,16 @@ async function main() {
   check("unknown dbname -> supported:false", unknownDb?.supported === false);
   check("unknown dbname -> actionable hint", typeof unknownDb?.hint === "string" && unknownDb.hint.length > 20);
 
+  const typoDb = toolText(
+    await send("tools/call", { name: "yaohai-facets", arguments: { dbname: "yiboa" } }),
+  );
+  check("typo dbname yiboa -> supported:false", typoDb?.supported === false);
+  check(
+    "typo dbname yiboa -> did_you_mean includes yibao",
+    Array.isArray(typoDb?.did_you_mean) && typoDb.did_you_mean.includes("yibao"),
+    JSON.stringify(typoDb?.did_you_mean),
+  );
+
   // --- error: product_cn is not dbs-route ---
   const productCn = toolText(
     await send("tools/call", {

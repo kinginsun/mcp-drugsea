@@ -4,6 +4,7 @@
  * Usage: node scripts/test-query-sanitize.mjs
  */
 import { sanitizeQuery } from "../dist/query.js";
+import { suggestDbnames } from "../dist/suggest-db.js";
 
 let failed = 0;
 function check(desc, got, want) {
@@ -55,6 +56,13 @@ check("reg_cn q becomes item", regQ.query, { item: "阿托伐他汀" });
 const globalItem = sanitizeQuery("sales_global", { item: "atorvastatin", year: 2019 });
 check("sales_global item→drug_name", globalItem.query_aliases, { item: "drug_name", year: "years" });
 check("sales_global rewritten query", globalItem.query, { drug_name: "atorvastatin", years: 2019 });
+
+const yiboa = suggestDbnames("yiboa", ["yibao", "jiyao", "jicai", "product_cn"]);
+check("suggest yiboa→yibao", yiboa[0], "yibao");
+const hyphen = suggestDbnames("product-cn", ["product_cn", "product_us", "reg_cn"]);
+check("suggest product-cn→product_cn", hyphen[0], "product_cn");
+const short = suggestDbnames("cn", ["product_cn", "reg_cn", "yibao"]);
+check("short needle cn does not substring-flood", short.includes("product_cn"), false);
 
 console.log(failed === 0 ? "\nAll query-sanitize checks passed." : `\n${failed} check(s) failed.`);
 process.exit(failed === 0 ? 0 : 1);

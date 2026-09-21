@@ -36,17 +36,17 @@ If you are unsure which database to use, call `yaohai-catalog` (optionally with
 | MCP tool | Use for | Key args |
 |---|---|---|
 | `yaohai-catalog` | Discover a `dbname`; confirm category / keywords | `category?`, `q?` |
-| `yaohai-global-search` | Cross-database hit counts (`global_search` / homepage `/search`) | `q` or `query.term` only; no Excel |
+| `yaohai-global-search` | Cross-database hit counts (`global_search` / homepage `/search`) | `q` or `query.term`; `top` (default 15, 0=all); no Excel |
 | `product-cn-search` | **Marketed** China drugs (批准文号 / 国药准字) | `query`, `limit` (≤100), `offset`, `view_type?`, `action=output` |
-| `product-cn-fields` | Field keys for `product_cn` | — |
-| `product-cn-facets` | Facet distributions for `product_cn` | `query?`, **`facets` (required)** |
+| `product-cn-fields` | Field keys for `product_cn` | none (`{}`) |
+| `product-cn-facets` | Facet distributions for `product_cn` | `query?`, **`facets` (required)** — not `fields` |
 | `product-cn-detail` | One `product_cn` record | `id` (encrypted preferred; 批准文号 fallback) |
 | `reg-cn-search` | **Pipeline** / CDE registration & review | `query`, `limit` (≤100), `offset`, `view_type?`, `action=output` |
-| `reg-cn-fields` | Field keys for `reg_cn` | — |
-| `reg-cn-facets` | Facet distributions for `reg_cn` | `query?`, **`facets` (required)** |
+| `reg-cn-fields` | Field keys for `reg_cn` | none (`{}`) |
+| `reg-cn-facets` | Facet distributions for `reg_cn` | `query?`, **`facets` (required)** — not `fields` |
 | `reg-cn-detail` | One `reg_cn` record | `id` (encrypted preferred; 受理号 fallback) |
 | `yaohai-search` | Any of the other 60 databases | **`dbname`**, `query`, `limit` (≤50), `offset`, `action=output` |
-| `yaohai-facets` | Facet distributions for **56** databases (`/in` + dedicated-route 条件筛选) | `dbname`, `fields?`, `query?` |
+| `yaohai-facets` | Facet distributions for **56** databases (`/in` + dedicated-route 条件筛选) | `dbname`, **`fields?`** (not `facets`), `query?` |
 | `yaohai-detail` | One record from any database | `dbname`, `id` |
 
 ### Check the server version before using `yaohai-facets`
@@ -254,7 +254,7 @@ behaviour for malformed ranges — are in [query-syntax.md](reference/query-synt
 |---|---|---|
 | `product-cn-search`, `reg-cn-search` | 20 | 100 |
 | `yaohai-search` | 10 | 50 |
-| `yaohai-global-search` | — | n/a (hit counts, not a row page) |
+| `yaohai-global-search` | 15 (`top`) | 100 (`top=0` = all hits) |
 
 Use `offset` to page. The total match count comes back as `total` (the raw API
 field is `tnum`). Never request more than you will actually show.
@@ -339,6 +339,15 @@ Excel.
   key is unknown **errors** instead of returning the whole database. The web list APIs
   still silent-drop. If an old session still returns 243k rows for `bogus_field`,
   **reload the MCP server**.
+- **Unknown `dbname` returns `did_you_mean`.** `yaohai-search` / detail / output fail with
+  `Unknown database: <name>` plus near-match ids (typos, hyphen vs underscore).
+  `yaohai-facets` returns `supported: false` with the same list. Retry a suggested id;
+  do not retry the misspelled one. `product_cn` / `reg_cn` on `yaohai-facets` still
+  point at `product-cn-facets` / `reg-cn-facets` instead of guessing a sibling DB.
+- **`yaohai-global-search` `top` (default 15) truncates `hits[]`.** `hit_sources` is the
+  pre-truncation count; `hits_truncated` is true when rows were dropped. Pass `top=0`
+  for the full list. The bulky `categories` grouping is omitted — use `hits[].category`.
+  Top-level `q` is the search term (`query.term`); do not send `query.q`.
 - **`zb_news` / `se_notice` / `drug_law` `publish_date` 已支持 `"YYYY-MM-DD to YYYY-MM-DD"`。**
   Not facetable (`yaohai-facets` still throws if you put it in `fields`). Live: `zb_news`
   `2026-09-15 to 2026-09-15` → 1; `se_notice` `2026-09-01 to 2026-09-15` → 398;

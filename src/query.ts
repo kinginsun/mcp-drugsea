@@ -21,6 +21,7 @@ export const CONTROL_KEYS = new Set([
   "direction",
   "limit",
   "offset",
+  "top",
   "tnum",
   "noDetail",
   "noCache",

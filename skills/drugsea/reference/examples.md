@@ -130,6 +130,7 @@ To see which databases mention a name first:
 ```jsonc
 // yaohai-global-search
 {"q": "osimertinib"}
+// optional: {"q": "osimertinib", "top": 10}
 ```
 
 → per-database hit counts (`hits[]`). Then query the DBs with the largest `count`
