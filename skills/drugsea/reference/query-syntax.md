@@ -194,9 +194,9 @@ Three tools produce facet distributions, and they do not share a coverage model:
 
 | Tool | Covers | Fetchable fields |
 |---|---|---|
-| `product-cn-facets` | `product_cn` | 22 (17 multiple, 2 date, 3 range) |
-| `reg-cn-facets` | `reg_cn` | 22 (17 multiple, 2 date, 3 range) |
-| `yaohai-facets` | 56 databases (`/in` + dedicated-route; `china_new_drugs` / `generic_cn` hidden) | 196, **`terms` only** (+ static SPA lists) |
+| `product-cn-facets` | `product_cn` | 24 (19 multiple, 2 date, 3 range); `drug_name` / `manufacture` high-cardinality |
+| `reg-cn-facets` | `reg_cn` | 24 (19 multiple, 2 date, 3 range); `drug_name` / `enterprise` high-cardinality |
+| `yaohai-facets` | 56 databases (`/in` + dedicated-route; `china_new_drugs` / `generic_cn` hidden) | 200, **`terms` only** (+ static SPA lists); `zhaobiao`/`jicai` also expose high-cardinality `drug_name` / `manufacture` |
 
 Facets use the same `query` object as the search, with two differences:
 
@@ -209,8 +209,17 @@ Facets use the same `query` object as the search, with two differences:
    aggregation returns 100 buckets, the field is marked `truncated: true` — raise
    `query.maxSize` if you need the long tail. `yaohai-facets` is still **terms-only**.
 
-Omitting `query` in fetch mode is valid: you get the **unfiltered / full-database**
-distribution. To facet inside a previous search, send that search's `query` again.
+Omitting `query` in fetch mode is valid for ordinary facets: you get the **unfiltered /
+full-database** distribution. To facet inside a previous search, send that search's
+`query` again.
+
+**High-cardinality** fields (`drug_name`, `manufacture` / `enterprise` on `product_cn`,
+`reg_cn`, `zhaobiao`, `jicai`) **require** a real narrowing filter in `query` (control
+keys like `search_mode` / `maxSize` do not count). The facet field itself does not
+count either — otherwise `drug_name=x` + facet `drug_name` would delete the only filter
+and scan the index. Unfiltered calls throw; with a filter, `maxSize` still defaults to
+100 and `truncated` may be true — do not raise size into the thousands to chase a
+“complete” company list.
 
 ### `yaohai-facets` throws; MCP search no longer silent-drops
 

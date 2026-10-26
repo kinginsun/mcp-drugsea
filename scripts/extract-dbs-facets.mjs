@@ -155,6 +155,41 @@ if (entries !== urlCount) {
   process.exit(1);
 }
 
+/**
+ * MCP-only high-cardinality terms (药名 / 企业). Not in SPA 条件筛选 panels —
+ * backend es_aggs accepts them by field name. Applied only in `--emit-ts` so
+ * dbs-facets.json stays SPA-pure and re-emit does not drop these keys.
+ * Probed live before adding; see fetchFacets high_cardinality guard.
+ */
+const HIGH_CARD_FACETS = {
+  zhaobiao: [
+    { title: "药品名称", queryKey: "drug_name", filterType: "terms", highCardinality: true },
+    { title: "生产企业", queryKey: "manufacture", filterType: "terms", highCardinality: true },
+  ],
+  jicai: [
+    { title: "药品名称", queryKey: "drug_name", filterType: "terms", highCardinality: true },
+    { title: "生产企业", queryKey: "manufacture", filterType: "terms", highCardinality: true },
+  ],
+};
+
+function mergeHighCardFacets(catalog) {
+  const out = { ...catalog };
+  for (const [dbname, extras] of Object.entries(HIGH_CARD_FACETS)) {
+    const fields = [...(out[dbname] ?? [])];
+    const have = new Set(fields.map((f) => f.queryKey));
+    for (const f of extras) {
+      if (have.has(f.queryKey)) {
+        const existing = fields.find((x) => x.queryKey === f.queryKey);
+        if (existing) existing.highCardinality = true;
+        continue;
+      }
+      fields.push({ ...f });
+    }
+    out[dbname] = fields;
+  }
+  return out;
+}
+
 const dbs = Object.keys(result).sort();
 const allFields = dbs.flatMap((k) => result[k]);
 const byKind = (kind) => allFields.filter((f) => f.filterType === kind);
@@ -231,11 +266,12 @@ function emitTypeScript() {
   }
 
   const q = (s) => JSON.stringify(String(s));
+  const emitCatalog = mergeHighCardFacets(result);
 
   // Dbs that survive the terms-only scope, computed up front: the header comment
   // quotes the count, and it must match the object actually emitted.
-  const included = Object.keys(result)
-    .filter((db) => result[db].some((f) => f.filterType === "terms"))
+  const included = Object.keys(emitCatalog)
+    .filter((db) => emitCatalog[db].some((f) => f.filterType === "terms"))
     .sort();
 
   const lines = [];
@@ -277,7 +313,7 @@ function emitTypeScript() {
 
   let fieldTotal = 0;
   for (const db of included) {
-    const terms = result[db].filter((f) => f.filterType === "terms");
+    const terms = emitCatalog[db].filter((f) => f.filterType === "terms");
     fieldTotal += terms.length;
     const cat = catalogById.get(db);
 
@@ -309,9 +345,14 @@ function emitTypeScript() {
     lines.push(`    fields: {`);
     for (const f of terms) {
       const key = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(f.queryKey) ? f.queryKey : q(f.queryKey);
-      const extra = Array.isArray(f.staticValues)
-        ? `, static_values: ${JSON.stringify(f.staticValues)}`
-        : "";
+      const extras = [];
+      if (Array.isArray(f.staticValues)) {
+        extras.push(`static_values: ${JSON.stringify(f.staticValues)}`);
+      }
+      if (f.highCardinality) {
+        extras.push("high_cardinality: true");
+      }
+      const extra = extras.length ? `, ${extras.join(", ")}` : "";
       lines.push(`      ${key}: { title: ${q(f.title)}, filter_type: "multiple"${extra} },`);
     }
     lines.push(`    },`);

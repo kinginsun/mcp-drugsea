@@ -457,7 +457,7 @@ Every field here is facetable. Note that `yaohai-facets` **throws** on an unknow
 |---|---|
 | Search | `yaohai-search` |
 | Field keys | — |
-| Facets | `yaohai-facets` (7) |
+| Facets | `yaohai-facets` (9; incl. high-cardinality `drug_name` / `manufacture`) |
 | Detail | `yaohai-detail` |
 
 > Tender/award (挂网价). **Elasticsearch** on `view_zhaobiao` via `/es/zhaobiao/list` — same `make_es_condtions()` grammar as other ES databases. Do not treat the `/list` suffix as MySQL; the leftover MySQL path `/zhaobiao/list` is not what MCP or the SPA use.
@@ -516,6 +516,8 @@ Unfiltered size (2026-09-11): **4,598,529**.
 | `unit` | | ✓ | 最小包装单位 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `min_unit` | | ✓ | 最小制剂单位 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `category` | | ✓ | 中标项目 | multiple — exact string or `string[]`, copy the facet value verbatim |
+| `drug_name` | ✓ | ✓ | 药品名称 | multiple — high-cardinality; needs a narrowing query (e.g. province / notice_year) |
+| `manufacture` | ✓ | ✓ | 生产企业 | multiple — high-cardinality; needs a narrowing query (e.g. drug_name) |
 
 ---
 
@@ -529,7 +531,7 @@ Unfiltered size (2026-09-11): **4,598,529**.
 |---|---|
 | Search | `yaohai-search` |
 | Field keys | — |
-| Facets | `yaohai-facets` (4 fields) |
+| Facets | `yaohai-facets` (6 fields; incl. high-cardinality `drug_name` / `manufacture`) |
 | Detail | `yaohai-detail` |
 
 > `item` works. These are the **award results**; `jicai_mulu` is the catalogue/variety list.
@@ -545,7 +547,7 @@ Unfiltered size (2026-09-11): **4,598,529**.
 
 ### Facet / filter fields
 
-`yaohai-facets` can aggregate the **4 `terms` fields** marked ✓ below.
+`yaohai-facets` can aggregate the **6 `terms` fields** marked ✓ below.
 Every field here is facetable. Note that `yaohai-facets` **throws** on an unknown field name (unlike search, which silently drops it and returns everything), so a typo surfaces immediately rather than as a plausible-looking full result set.
 
 `filter_type` is the frontend rendering hint; it tells you which value grammar to send back. ✓ = exercised live, blank = inferred from the frontend panel config.
@@ -556,6 +558,8 @@ Every field here is facetable. Note that `yaohai-facets` **throws** on an unknow
 | `jc_project` | | ✓ | 集采项目 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `region` | | ✓ | 中选区域 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `execution_status` | | ✓ | 执行状态 | multiple — exact string or `string[]`, copy the facet value verbatim |
+| `drug_name` | ✓ | ✓ | 药品名称 | multiple — high-cardinality; needs a narrowing query (e.g. jc_type / region) |
+| `manufacture` | ✓ | ✓ | 生产企业 | multiple — high-cardinality; needs a narrowing query (e.g. drug_name) |
 
 ### Examples
 

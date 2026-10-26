@@ -6,12 +6,14 @@
  *   dedicated pages: scripts/extract-custom-facets.mjs
  *   随心汇 drugreg_cn: more/aggs/config/data.js is_condition
  *
- * Regenerate (do not hand-edit):
+ * Regenerate (do not hand-edit SPA terms):
  *   node scripts/extract-dbs-facets.mjs --emit-ts
  *
  * Scope: `terms` fields only (bucket lists), plus hardcoded SPA lists as
  * `static_values`. `date`/`range`/`tree` pickers are excluded.
  * Prefixes come from the frontend URL. Static-list dbs have prefix "".
+ * High-cardinality drug_name / manufacture on zhaobiao + jicai are merged from
+ * HIGH_CARD_FACETS in the extract script (not SPA panels) — preserved on re-emit.
  */
 
 import type { FacetField } from "./fields.js";
@@ -297,6 +299,8 @@ export const DBS_FACET_CATALOG: Record<string, DbsFacetEntry> = {
       jc_project: { title: "集采项目", filter_type: "multiple" },
       region: { title: "中选区域", filter_type: "multiple" },
       execution_status: { title: "执行状态", filter_type: "multiple" },
+      drug_name: { title: "药品名称", filter_type: "multiple", high_cardinality: true },
+      manufacture: { title: "生产企业", filter_type: "multiple", high_cardinality: true },
     },
   },
   jicai_mulu: {
@@ -599,6 +603,8 @@ export const DBS_FACET_CATALOG: Record<string, DbsFacetEntry> = {
       unit: { title: "最小包装单位", filter_type: "multiple" },
       min_unit: { title: "最小制剂单位", filter_type: "multiple" },
       category: { title: "中标项目", filter_type: "multiple" },
+      drug_name: { title: "药品名称", filter_type: "multiple", high_cardinality: true },
+      manufacture: { title: "生产企业", filter_type: "multiple", high_cardinality: true },
     },
   },
   zldj: {

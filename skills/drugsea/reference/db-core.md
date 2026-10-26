@@ -41,7 +41,7 @@ This is **not** an exhaustive key list — `*-fields` returns the keys the searc
 
 ### Facet / filter fields
 
-`product-cn-facets` can aggregate **22 fields** marked ✓ below (17 multiple, 2 date, 3 range).
+`product-cn-facets` can aggregate **24 fields** marked ✓ below (19 multiple, 2 date, 3 range). `drug_name` / `manufacture` are high-cardinality — pass a narrowing `query` filter first.
 
 Unlike `yaohai-facets` this tool is **not terms-only** — date and range fields do come back. But read the warning below before using them: they are raw per-value buckets, not calendar intervals, and the 100-bucket cap makes them misleading.
 
@@ -53,6 +53,8 @@ Unlike `yaohai-facets` this tool is **not terms-only** — date and range fields
 
 | Key | Verified | Facetable | Label | Filter type |
 |---|---|---|---|---|
+| `drug_name` | ✓ | ✓ | 药品名称 | multiple — high-cardinality; needs a narrowing query (e.g. manufacture / province) |
+| `manufacture` | ✓ | ✓ | 生产企业 | multiple — high-cardinality; needs a narrowing query (e.g. drug_name) |
 | `std_dosage_form` | | ✓ | 药品剂型 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `administration_route` | | ✓ | 给药途径 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `drug_type` | | ✓ | 药品类型 | multiple — exact string or `string[]`, copy the facet value verbatim |
@@ -302,7 +304,7 @@ This is **not** an exhaustive key list — `*-fields` returns the keys the searc
 
 ### Facet / filter fields
 
-`reg-cn-facets` can aggregate **22 fields** marked ✓ below (17 multiple, 2 date, 3 range).
+`reg-cn-facets` can aggregate **24 fields** marked ✓ below (19 multiple, 2 date, 3 range). `drug_name` / `enterprise` are high-cardinality — pass a narrowing `query` filter first.
 
 Unlike `yaohai-facets` this tool is **not terms-only** — date and range fields do come back. But read the warning below before using them: they are raw per-value buckets, not calendar intervals, and the 100-bucket cap makes them misleading.
 
@@ -314,6 +316,8 @@ The other 1 is **filter-only** — valid in a `query`, but not in the facet cata
 
 | Key | Verified | Facetable | Label | Filter type |
 |---|---|---|---|---|
+| `drug_name` | ✓ | ✓ | 药品名称 | multiple — high-cardinality; needs a narrowing query (e.g. enterprise / provinces) |
+| `enterprise` | ✓ | ✓ | 企业名称 | multiple — high-cardinality; needs a narrowing query (e.g. drug_name) |
 | `rd_status` | ✓ | ✓ | 研发状态 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `innovation_degree` | | ✓ | 创新程度 | multiple — exact string or `string[]`, copy the facet value verbatim |
 | `first_generic_drug` | | ✓ | 首仿状态 | multiple — exact string or `string[]`, copy the facet value verbatim |

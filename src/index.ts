@@ -264,6 +264,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           `DISCOVERY MODE: omit \`fields\` to list available facet fields (add \`dbname\` for one db, omit it for all ${DBS_FACET_DB_COUNT}). ` +
           "FETCH MODE: pass `fields` (required with `dbname`) to get buckets for those fields. One HTTP request fires per field, so request only the 2–4 you need. " +
           "Pass the same `query` filters you used in yaohai-search to facet within that result set. " +
+          "High-cardinality drug_name / manufacture (zhaobiao, jicai) need a narrowing query filter first. " +
           "sales_cn / sales_global return hardcoded SPA lists (count is null). " +
           "Not available for product_cn / reg_cn — use product-cn-facets / reg-cn-facets instead.",
         inputSchema: {
@@ -360,8 +361,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       {
         name: "product-cn-facets",
         description:
-          "Facet distributions for 国内上市药品 after a keyword query. facets is required (do not request all 22 — slow). " +
+          "Facet distributions for 国内上市药品 after a keyword query. facets is required (do not request all 24 — slow). " +
           "Recommended: ATC_code, drug_type, national_yibao, std_dosage_form, source. " +
+          "High-cardinality drug_name / manufacture need a narrowing query filter first (not alone / empty). " +
           ATC_HINT,
         inputSchema: {
           type: "object",
@@ -371,7 +373,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "array",
               items: { type: "string" },
               description:
-                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, drug_type, national_yibao, std_dosage_form, source.",
+                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, drug_type, national_yibao, std_dosage_form, source. drug_name / manufacture are high-cardinality.",
             },
           },
           required: ["facets"],
@@ -447,8 +449,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       {
         name: "reg-cn-facets",
         description:
-          "Facet distributions for 药品注册审评. facets is required (do not request all dimensions — slow). " +
+          "Facet distributions for 药品注册审评. facets is required (do not request all 24 — slow). " +
           "Recommended: ATC_code, rd_status, drug_type, transact_status, register_type. " +
+          "High-cardinality drug_name / enterprise need a narrowing query filter first (not alone / empty). " +
           ATC_HINT,
         inputSchema: {
           type: "object",
@@ -458,7 +461,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "array",
               items: { type: "string" },
               description:
-                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, rd_status, drug_type, transact_status, register_type.",
+                "Facet field keys to fetch. This tool uses `facets`, not `fields` (that name is only on yaohai-facets). Recommended: ATC_code, rd_status, drug_type, transact_status, register_type. drug_name / enterprise are high-cardinality.",
             },
           },
           required: ["facets"],

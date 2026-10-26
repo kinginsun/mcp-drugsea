@@ -3,7 +3,7 @@
  * Hermetic test: sanitizeQuery aliases for sales_cn / sales_global.
  * Usage: node scripts/test-query-sanitize.mjs
  */
-import { sanitizeQuery } from "../dist/query.js";
+import { hasNarrowingFilters, sanitizeQuery } from "../dist/query.js";
 import { suggestDbnames } from "../dist/suggest-db.js";
 
 let failed = 0;
@@ -74,6 +74,20 @@ const hyphen = suggestDbnames("product-cn", ["product_cn", "product_us", "reg_cn
 check("suggest product-cn→product_cn", hyphen[0], "product_cn");
 const short = suggestDbnames("cn", ["product_cn", "reg_cn", "yibao"]);
 check("short needle cn does not substring-flood", short.includes("product_cn"), false);
+
+check("narrowing: empty", hasNarrowingFilters({}), false);
+check("narrowing: control-only", hasNarrowingFilters({ search_mode: 3, maxSize: 100 }), false);
+check("narrowing: drug_name", hasNarrowingFilters({ drug_name: "氯雷他定" }), true);
+check(
+  "narrowing: exclude facet field",
+  hasNarrowingFilters({ drug_name: "氯雷他定" }, ["drug_name"]),
+  false
+);
+check(
+  "narrowing: other filter remains",
+  hasNarrowingFilters({ drug_name: "氯雷他定", province: "江苏" }, ["drug_name"]),
+  true
+);
 
 console.log(failed === 0 ? "\nAll query-sanitize checks passed." : `\n${failed} check(s) failed.`);
 process.exit(failed === 0 ? 0 : 1);

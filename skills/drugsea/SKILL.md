@@ -62,7 +62,7 @@ call that cannot succeed:
 |---|---|---|
 | ≤ 0.3.x | absent | unavailable |
 | 0.4.0–0.9.x | **present** | `/in` dbs only (44) |
-| ≥ 0.10.0 | **present** | 56 dbs / 196 terms (dedicated-route + static lists; `china_new_drugs` / `generic_cn` hidden) |
+| ≥ 0.10.0 | **present** | 56 dbs / 200 terms (dedicated-route + static lists; `china_new_drugs` / `generic_cn` hidden; incl. high-card drug/company on zhaobiao/jicai) |
 
 When `yaohai-facets` is missing: tell the user the MCP server needs a reload to pick up
 v0.4.0, and fall back to `product-cn-facets` / `reg-cn-facets`, which cover `product_cn` /
@@ -87,9 +87,9 @@ MCP **bucket-fetch** (value/count distributions) is a narrower wrapper on top of
 
 | Tool | Covers | Fields |
 |---|---|---|
-| `product-cn-facets` | `product_cn` only | 22 (17 multiple, 2 date, 3 range) |
-| `reg-cn-facets` | `reg_cn` only | 22 (17 multiple, 2 date, 3 range) |
-| `yaohai-facets` | **56** databases (`/in` + dedicated-route 条件筛选; `china_new_drugs` / `generic_cn` hidden) | 196, **`terms` only** (+ hardcoded SPA lists) |
+| `product-cn-facets` | `product_cn` only | 24 (19 multiple, 2 date, 3 range); `drug_name` / `manufacture` are high-cardinality |
+| `reg-cn-facets` | `reg_cn` only | 24 (19 multiple, 2 date, 3 range); `drug_name` / `enterprise` are high-cardinality |
+| `yaohai-facets` | **56** databases (`/in` + dedicated-route 条件筛选; `china_new_drugs` / `generic_cn` hidden) | 200, **`terms` only** (+ hardcoded SPA lists; high-card `drug_name`/`manufacture` on zhaobiao/jicai) |
 
 `yaohai-facets` is dual-mode, and the mode depends only on whether `fields` is present:
 

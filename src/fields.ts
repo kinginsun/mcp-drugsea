@@ -3,6 +3,11 @@ export type FacetField = {
   filter_type: "multiple" | "date" | "range";
   /** Hardcoded SPA list. When present, yaohai-facets returns these without a GET. */
   static_values?: string[];
+  /**
+   * High-cardinality terms (drug name / company). Requires a real narrowing
+   * filter in `query` — unfiltered aggregation is expensive and caps at 100 buckets.
+   */
+  high_cardinality?: boolean;
 };
 
 export const PRODUCT_CN_COMMON_FIELDS = [
@@ -21,6 +26,8 @@ export const PRODUCT_CN_COMMON_FIELDS = [
 ] as const;
 
 export const PRODUCT_CN_FACET_FIELDS: Record<string, FacetField> = {
+  drug_name: { title: "药品名称", filter_type: "multiple", high_cardinality: true },
+  manufacture: { title: "生产企业", filter_type: "multiple", high_cardinality: true },
   listing_date: { title: "上市年份", filter_type: "multiple" },
   source: { title: "国产进口", filter_type: "multiple" },
   province: { title: "省份", filter_type: "multiple" },
@@ -62,6 +69,8 @@ export const REG_CN_COMMON_FIELDS = [
 ] as const;
 
 export const REG_CN_FACET_FIELDS: Record<string, FacetField> = {
+  drug_name: { title: "药品名称", filter_type: "multiple", high_cardinality: true },
+  enterprise: { title: "企业名称", filter_type: "multiple", high_cardinality: true },
   rd_status: { title: "研发状态", filter_type: "multiple" },
   innovation_degree: { title: "创新程度", filter_type: "multiple" },
   first_generic_drug: { title: "首仿状态", filter_type: "multiple" },

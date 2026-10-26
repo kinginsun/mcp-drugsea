@@ -185,12 +185,33 @@ function knownFieldsFor(dbname: string): Set<string> | undefined {
   return set;
 }
 
-function isEmptyValue(v: QueryValue): boolean {
+export function isEmptyValue(v: QueryValue): boolean {
   if (v === "" || v === undefined || v === null) {
     return true;
   }
   if (Array.isArray(v)) {
     return v.length === 0 || v.every((item) => item === "" || item === undefined || item === null);
+  }
+  return false;
+}
+
+/**
+ * True when `query` has at least one non-control key that can narrow results.
+ * High-cardinality facets exclude the facet field(s) themselves — otherwise
+ * `drug_name=x` + facet `drug_name` would delete the only filter and scan the index.
+ */
+export function hasNarrowingFilters(
+  query: QueryObject,
+  excludeKeys: Iterable<string> = []
+): boolean {
+  const exclude = new Set(excludeKeys);
+  for (const key of Object.keys(query)) {
+    if (CONTROL_KEYS.has(key) || exclude.has(key)) {
+      continue;
+    }
+    if (!isEmptyValue(query[key])) {
+      return true;
+    }
   }
   return false;
 }

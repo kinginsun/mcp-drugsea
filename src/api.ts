@@ -7,6 +7,7 @@ import type { FacetField } from "./fields.js";
 import { attachAtcLetter } from "./fields.js";
 import { ENVIRONMENT_FINGERPRINT } from "./environment.js";
 import { isMcpHiddenDb, mcpHiddenDbMessage } from "./hidden-dbs.js";
+import { hasNarrowingFilters } from "./query.js";
 
 export class MissingTokenError extends Error {
   constructor(message?: string) {
@@ -611,6 +612,16 @@ export async function fetchFacets(opts: {
   const unknown = opts.fields.filter((f) => !(f in opts.catalog));
   if (unknown.length > 0) {
     throw new ApiError(`Unknown facet fields: ${unknown.join(", ")}`);
+  }
+
+  const highCardFields = opts.fields.filter((f) => opts.catalog[f]?.high_cardinality);
+  if (highCardFields.length > 0 && !hasNarrowingFilters(opts.query, highCardFields)) {
+    throw new ApiError(
+      `High-cardinality facet(s) ${highCardFields.join(", ")} require a narrowing filter ` +
+        `(e.g. drug_name, province, year, manufacture/enterprise). ` +
+        `Unfiltered aggregation scans a large index and returns at most 100 buckets ` +
+        `(long tail truncated — do not treat that as a complete list).`
+    );
   }
 
   const distributions: Record<string, unknown> = {};
