@@ -398,6 +398,26 @@ async function main() {
   check("unknown field message names the bad fields", badFieldMsg.includes("item") && badFieldMsg.includes("bogus"), badFieldMsg.slice(0, 100));
   check("unknown field message lists valid fields", badFieldMsg.includes("insurance_level"), badFieldMsg.slice(0, 160));
 
+  // product-cn-facets / reg-cn-facets share fetchFacets and used to omit the catalog.
+  for (const [name, bad, sample] of [
+    ["product-cn-facets", "dosage_form", "std_dosage_form"],
+    ["reg-cn-facets", "manufacture", "enterprise"],
+  ]) {
+    const res = await send("tools/call", {
+      name,
+      arguments: { query: { item: "阿托伐他汀" }, facets: [bad] },
+    });
+    const msg = res?.result?.content?.[0]?.text ?? "";
+    check(`${name} unknown field -> isError`, res?.result?.isError === true);
+    check(
+      `${name} unknown field lists valid fields`,
+      msg.includes(`Unknown facet fields: ${bad}`) &&
+        msg.includes("Valid fields:") &&
+        msg.includes(sample),
+      msg.slice(0, 200),
+    );
+  }
+
   // --- error: fields without dbname ---
   const noDb = await send("tools/call", { name: "yaohai-facets", arguments: { fields: ["province"] } });
   check("fields without dbname -> isError", noDb?.result?.isError === true);

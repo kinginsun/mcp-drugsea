@@ -1,21 +1,25 @@
 ---
 name: drugsea
+display_name: 药海 DrugSEA
 description: >-
   药海/Yaohai：国内上市、国药准字、批准文号、注册审评、CDE受理、在研、医保、集采、临床试验。
-  One-stop search across DrugSea databases via the user-drugsea MCP tools
-  (`china_new_drugs` and `generic_cn` are hidden — do not query them).
-  Covers marketed vs pipeline routing, field meanings, accepted value types,
-  facet filtering, ATC therapeutic classes, detail drill-down, and xlsx export
-  (`action=output` → OSS `download_url`).
+  Route DrugSEA MCP tools (yaohai-search, product-cn-*, reg-cn-*, yaohai-facets).
+  Triggers: 药海, 国药准字, 批准文号, CDE, 医保, 集采, 临床试验, DrugSEA, Yaohai.
+  china_new_drugs and generic_cn are hidden — do not query them.
+description_zh: 药海数据库查询路由：选库、字段键、facet、高基数护栏与常见坑。触发词：药海、国药准字、批准文号、CDE、医保、集采、临床试验。
+description_en: DrugSEA/Yaohai routing for marketed vs pipeline search, field keys, facets, and export. Triggers include 药海, 国药准字, CDE, DrugSEA.
+version: 0.16.0
+author: kinginsun
 ---
 
-# DrugSea / 药海遨游 one-stop search
+# DrugSEA / 药海遨游 one-stop search
 
-DrugSea exposes pharmaceutical databases (MCP catalog is 61; `china_new_drugs` and
-`generic_cn` are hidden and must not be queried). All of the visible ones are reachable through the
-`user-drugsea` MCP namespace. This skill is documentation only — it tells you which
+DrugSEA exposes pharmaceutical databases (MCP catalog is 61; `china_new_drugs` and
+`generic_cn` are hidden and must not be queried). This skill is documentation only — it tells you which
 database to hit, which field keys to use, and what value shape each field accepts.
 There are no scripts to run.
+
+Tools come from the **mcp-drugsea** server (`@kinginsun/mcp-drugsea`). On Cursor they appear under the `user-drugsea` namespace. On WorkBuddy they are the tools of the installed **mcp-drugsea** connector (same names: `yaohai-search`, `product-cn-facets`, …). The user supplies `YAOHAI_MCP_TOKEN` in the connector form; never ask them to paste the token into chat.
 
 ## Golden rule: you are the router
 
@@ -403,7 +407,7 @@ export caps), not the search-credits remainder from a normal query.
 - **Attachments (附件) in `yaohai-detail`** — the `attachments` field is a
   semicolon-separated string. Each attachment has these segments (in order):
   `file_hash; file_id; filename; original_source_url; file_extension; dp2_attachments_path`.
-  When `dp2_attachments_path` is present, **prefer it** and download via DrugSea's
+  When `dp2_attachments_path` is present, **prefer it** and download via DrugSEA's
   QingCloud OSS proxy:
   `https://db.drugsea.cn/api/oss/{dp2_attachments_path}`
   Example: `https://db.drugsea.cn/api/oss/dp2_attachments/78544f94d967d68cb4d9a14b9f6378bb`

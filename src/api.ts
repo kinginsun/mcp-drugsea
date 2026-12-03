@@ -611,7 +611,10 @@ export async function fetchFacets(opts: {
 }): Promise<Record<string, unknown>> {
   const unknown = opts.fields.filter((f) => !(f in opts.catalog));
   if (unknown.length > 0) {
-    throw new ApiError(`Unknown facet fields: ${unknown.join(", ")}`);
+    const valid = Object.keys(opts.catalog);
+    throw new ApiError(
+      `Unknown facet fields: ${unknown.join(", ")}. Valid fields: ${valid.join(", ")}.`
+    );
   }
 
   const highCardFields = opts.fields.filter((f) => opts.catalog[f]?.high_cardinality);
