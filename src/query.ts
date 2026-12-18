@@ -28,6 +28,7 @@ export const CONTROL_KEYS = new Set([
   "noCache",
   "groupid",
   "uid",
+  "agent_export_already",
 ]);
 
 /**
