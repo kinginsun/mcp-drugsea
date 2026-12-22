@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "mcp-drugsea": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "server/index.js"
+      ],
+      "runtime": {
+        "type": "node",
+        "version": "20"
+      },
+      "env": {
+        "YAOHAI_MCP_TOKEN": "",
+        "YAOHAI_BASE_URL": "https://db.drugsea.cn/api",
+        "YAOHAI_USE_MCP_LIST": "true",
+        "YAOHAI_MCP_UPDATE_CHECK": "0"
+      }
+    }
+  }
+}

@@ -44,15 +44,17 @@ Python Pillow — those are runtime deps for generating a report, not for this
 install.
 
 The user must supply a **DrugSea personal token** (`ysk_` + 32 hex chars).
-If they don't have one, give them these instructions and wait:
+Creating one requires a Helix **探索**, **专业**, or **旗舰** plan; pay-as-you-go
+(按量) accounts cannot create a token. If they don't have one, give them these
+instructions and wait:
 
-> 1. Open https://db.drugsea.cn and log in with WeChat QR scan (微信扫码登录).
-> 2. Go to the personal center (个人中心) → **API Token** in the left sidebar.
-> 3. Click 生成 Token and copy it — it looks like `ysk_` followed by 32 hex chars.
+> 1. Open https://agent.drugsea.cn/?panel=api-token and sign in with the DrugSea account (药海账号).
+> 2. In 个人中心 → **API Token**, click 生成 Token. Name it after the client (for example Cursor).
+> 3. Copy it immediately — the full value (`ysk_` + 32 hex chars) is shown only once.
 >
-> Each account allows up to 10 tokens. A token inherits the account's database
-> permissions — if a tool call is forbidden on some DB, that is a subscription
-> issue on db.drugsea.cn, not an MCP bug.
+> Each account can keep up to 10 enabled tokens. Queries spend Helix points;
+> which databases the token can reach follows the Helix membership level
+> (free accounts have no sales databases). Guide: https://db.drugsea.cn/mcp.
 
 Sanity-check the format once you receive it:
 
@@ -284,9 +286,9 @@ Summarize what you installed:
 | Symptom | Cause / fix |
 |---|---|
 | Server log: `Set YAOHAI_MCP_TOKEN to your personal DrugSea token…` | Token missing from client `env` — redo Step 1 with the real token |
-| `YAOHAI_MCP_TOKEN must be a personal user token` | Not `ysk_` + 32 hex — have the user regenerate it (个人中心 → API Token) |
-| `401` / `Unauthorized` (even worded `invalid or missing X-Yaohai-Api-Key`) | Token expired/revoked — regenerate. The backend uses that header name in the error for *any* rejected credential; this client only sends `Authorization: Bearer`. If rotating, also `unset YAOHAI_MCP_TOKEN` in your shell so a stale export doesn't shadow the new value |
-| Forbidden on one specific database | Token inherits account permissions — check the subscription on db.drugsea.cn, not the MCP client |
+| `YAOHAI_MCP_TOKEN must be a personal user token` | Not `ysk_` + 32 hex — have the user generate a new one at https://agent.drugsea.cn/?panel=api-token |
+| `401` / `Unauthorized` (even worded `invalid or missing X-Yaohai-Api-Key`) | Token expired, revoked, or deleted — create a new one at Helix → API Token and replace it. The backend uses that header name in the error for *any* rejected credential; this client only sends `Authorization: Bearer`. If rotating, also `unset YAOHAI_MCP_TOKEN` in your shell so a stale export doesn't shadow the new value |
+| Forbidden on one specific database | Database access follows the Helix membership level (free accounts have no sales databases). Check https://agent.drugsea.cn/?panel=billing |
 | `yaohai-facets` missing / `yaohai-smart-search` present | Stale npx cache serving an old version — confirm `args` contains `@latest`, then clear the npx cache (**npm 11:** `npm cache npx ls` / `npm cache npx rm <key>`; **npm 10:** `rm -rf ~/.npm/_npx`) and **reload** the MCP server. A running process keeps the old tool list until it is restarted. |
 | `mcp-drugsea: command not found` under npx | You ran the smoke test inside this repo's source dir — run it elsewhere, or `npm install && npm run build` then `node dist/index.js` |
 | Empty/encrypted payload from product/reg GET routes | Keep default `YAOHAI_USE_MCP_LIST=true` (MCP POST). Set `YAOHAI_BASE_URL=https://db.drugsea.cn/api` |

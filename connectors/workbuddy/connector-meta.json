@@ -1,0 +1,25 @@
+{
+  "name": "DrugSEA",
+  "name_zh": "药海 DrugSEA",
+  "name_en": "DrugSEA / Yaohai",
+  "description": "Search DrugSEA pharmaceutical databases: China marketed products, CDE review, trials, insurance, procurement, and drug sales.",
+  "description_zh": "查询药海数据库：国内上市、CDE 注册审评、临床试验、医保与集采、药品销售数据（医院、药店零售）。用户本机填写药海 Token 后，通过 stdio MCP 调用。",
+  "description_en": "Query DrugSEA databases (marketed drugs, CDE review, trials, insurance, procurement, and drug sales) via a local stdio MCP server and the user's DrugSEA token.",
+  "source": "mcp-drugsea",
+  "type": "mcp",
+  "version": "0.16.3",
+  "minWorkbuddyVersion": "4.24.0",
+  "auth_mode": "token",
+  "examples_zh": [
+    "氯雷他定有哪些上市企业",
+    "奥希替尼的 CDE 审评状态分布",
+    "阿托伐他汀国家集采中选企业",
+    "阿托伐他汀近年医院销售额"
+  ],
+  "examples_en": [
+    "Which companies market loratadine in China",
+    "CDE review-status breakdown for osimertinib",
+    "National volume-based procurement winners for atorvastatin",
+    "Recent hospital sales of atorvastatin in China"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "药海 DrugSEA 连接配置",
+  "description": "用同一药海账号登录 Helix（https://agent.drugsea.cn/?panel=api-token），在个人中心 → API Token 点「生成 Token」。需要探索、专业或旗舰套餐，按量用户不能创建。完整密钥只显示一次（ysk_ 加 32 位十六进制）。请仅在此处填写，不要发到聊天。",
+  "docUrl": "https://db.drugsea.cn/mcp",
+  "docLabel": "如何获取 Token？",
+  "fields": [
+    {
+      "key": "YAOHAI_MCP_TOKEN",
+      "label": "药海 API Token",
+      "type": "password",
+      "required": true,
+      "placeholder": "ysk_ 加 32 位十六进制"
+    }
+  ]
+}

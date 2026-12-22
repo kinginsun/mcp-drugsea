@@ -106,7 +106,7 @@ Authentication uses **personal user tokens only** (`ysk_` + 32 hex chars). The l
 |------------|--------|-------------|
 | Personal user token | `ysk_` + 32 hex chars | `Authorization: Bearer ysk_…` |
 
-Obtain a token from DrugSea / Yaohai (user account settings), then:
+Obtain a token from [Helix → API Token](https://agent.drugsea.cn/?panel=api-token), then:
 
 ```bash
 export YAOHAI_MCP_TOKEN=ysk_your_token_here
@@ -114,17 +114,18 @@ export YAOHAI_MCP_TOKEN=ysk_your_token_here
 
 #### How to get a token from DrugSea (Yaohai)
 
-1. Open [https://db.drugsea.cn](https://db.drugsea.cn) in a browser.
-2. Log in with **WeChat QR scan** (微信扫码登录).
-3. Enter the **personal center** (个人中心).
-4. In the left sidebar, click **API Token**.
-5. Click **generate token** (生成 Token) and copy the result — it looks like `ysk_` + 32 hex characters.
+Creating a token requires a Helix **探索**, **专业**, or **旗舰** plan. Pay-as-you-go (按量) accounts cannot create one. New users receive complimentary points; members can claim **100 points** per day. Full guide: [MCP 接入指引](https://db.drugsea.cn/mcp).
+
+1. Open [Helix → API Token](https://agent.drugsea.cn/?panel=api-token) and sign in with your DrugSea account (药海账号).
+2. In **个人中心 → API Token**, click **生成 Token**. Name it after the client, for example `WorkBuddy` or `Cursor`.
+3. Copy the full token immediately. It is shown only at creation time, and looks like `ysk_` + 32 hex characters.
 
 Notes:
 
-- Each account can generate up to **10 tokens**.
-- A token inherits the **same database permissions as its Yaohai account** — if your account cannot see a database, the token cannot either. If a tool call returns a permission error, check your account's subscription/permissions on db.drugsea.cn, not the MCP client.
-- Store the token in your MCP client's `env` (see below) or export it as `YAOHAI_MCP_TOKEN`. Never commit it to a repository.
+- Each account can keep up to **10 enabled tokens**, and can disable or delete them at any time.
+- A token that is already valid keeps working. Pay-as-you-go plans cannot generate a token, and an expired plan cannot create a new one.
+- Queries spend Helix points (积分). Which databases the token can reach follows the Helix membership level; free accounts have no sales-database access. Check the level under [用量与计费](https://agent.drugsea.cn/?panel=billing).
+- Store the token in the MCP client's `env` (see below) or in the connector token field. Keep it out of chat, screenshots, and git.
 
 Direct GET list routes may return encrypted payloads; this client defaults to routing `product-cn-search` / `reg-cn-search` / detail through MCP POST (`YAOHAI_USE_MCP_LIST=true`). Set `YAOHAI_USE_MCP_LIST=0` to use GET. Prefer `https://db.drugsea.cn/api` over `db3.drugsea.cn` — the latter's gateway times out around 50s (504 HTML) on slower MCP exports.
 
@@ -375,9 +376,9 @@ After reloading MCP servers in the client, ask the agent:
 | Symptom | Cause / fix |
 |---------|-------------|
 | `Set YAOHAI_MCP_TOKEN to your personal DrugSea token…` | Token env var missing/empty — set it (Step 2 / client `env`) |
-| `YAOHAI_MCP_TOKEN must be a personal user token` | Token not `ysk_` + 32 hex — regenerate in personal center → API Token |
-| `401` / `Unauthorized` (incl. backend's `invalid or missing X-Yaohai-Api-Key`) | Token expired or revoked — regenerate at db.drugsea.cn (personal center → API Token). The backend returns that `X-Yaohai-Api-Key` wording for **any** rejected credential; this client only ever sends `Authorization: Bearer`, so ignore the header name and replace the token. If you rotated the token, also `unset YAOHAI_MCP_TOKEN` — a stale exported value shadows the updated `.env`. |
-| Permission/forbidden on a specific DB | Token inherits account permissions — check the account's subscription on db.drugsea.cn |
+| `YAOHAI_MCP_TOKEN must be a personal user token` | Token not `ysk_` + 32 hex — generate a new one at [Helix → API Token](https://agent.drugsea.cn/?panel=api-token) |
+| `401` / `Unauthorized` (incl. backend's `invalid or missing X-Yaohai-Api-Key`) | Token expired, revoked, or deleted — create a new one at [Helix → API Token](https://agent.drugsea.cn/?panel=api-token) and replace the value. The backend returns that `X-Yaohai-Api-Key` wording for **any** rejected credential; this client only ever sends `Authorization: Bearer`, so ignore the header name and replace the token. If you rotated the token, also `unset YAOHAI_MCP_TOKEN` — a stale exported value shadows the updated `.env`. |
+| Permission/forbidden on a specific DB | Database access follows the Helix membership level (free accounts have no sales databases). Check [用量与计费](https://agent.drugsea.cn/?panel=billing) |
 | `mcp-drugsea: command not found` when running npx | You are inside the package source dir — run from another directory or use `node dist/index.js` |
 | Empty/encrypted payload from product/reg GET | Keep default `YAOHAI_USE_MCP_LIST=true` (MCP POST). Set `YAOHAI_BASE_URL=https://db.drugsea.cn/api` |
 | Search tools fail with `HTTP 504` / HTML body / `Unexpected token '<'` | `db3.drugsea.cn` gateway times out around 50s. Use `YAOHAI_BASE_URL=https://db.drugsea.cn/api`. If already on db, retry; do not publish over a hang |

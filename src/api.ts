@@ -265,7 +265,7 @@ function parseApiJson(status: number, text: string): ApiResult {
         error:
           `YAOHAI_MCP_TOKEN was rejected by the DrugSea API (HTTP ${status}). ` +
           "The token is missing, expired, or revoked — regenerate it at " +
-          "db.drugsea.cn (personal center → API Token) and update YAOHAI_MCP_TOKEN. " +
+          "Helix → API Token (https://agent.drugsea.cn/?panel=api-token) and update YAOHAI_MCP_TOKEN. " +
           "This client authenticates with `Authorization: Bearer` only; the backend's " +
           "'X-Yaohai-Api-Key' wording is a generic message and does not apply here.",
         raw: data,
